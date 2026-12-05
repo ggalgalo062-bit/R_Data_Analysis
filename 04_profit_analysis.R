@@ -173,3 +173,29 @@ ggplot(
     fill = "Category"
   ) +
   theme_minimal()
+
+
+
+# ==========================================
+# 9. Overall Business KPIs
+# ==========================================
+
+business_kpis <- sales %>%
+  summarise(
+    total_sales = n(),
+    total_units_sold = sum(units_sold, na.rm = TRUE),
+    total_revenue = sum(revenue, na.rm = TRUE),
+    total_cost = sum(total_cost, na.rm = TRUE),
+    total_profit = sum(profit, na.rm = TRUE),
+    average_revenue = mean(revenue, na.rm = TRUE),
+    average_profit = mean(profit, na.rm = TRUE),
+    overall_profit_margin = if_else(
+      sum(revenue, na.rm = TRUE) > 0,
+      sum(profit, na.rm = TRUE) /
+        sum(revenue, na.rm = TRUE) * 100,
+      NA_real_
+    )
+  )
+
+print(business_kpis)
+
