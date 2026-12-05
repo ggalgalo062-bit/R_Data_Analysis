@@ -1,0 +1,131 @@
+
+# ==========================================
+# File: 04_profit_analysis.R
+# Topic: Business profit analysis
+# ==========================================
+
+library(dplyr)
+library(ggplot2)
+
+# Load prepared dataset
+source("00_setup_data.R")
+
+# 1. Calculate profit
+sales <- sales %>%
+  mutate(
+    profit = revenue - total_cost
+  )
+
+# 2. Profit by region and category
+profit_by_region_category <- sales %>%
+  group_by(region, category) %>%
+  summarise(
+    total_profit = sum(profit, na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  arrange(desc(total_profit))
+
+print(profit_by_region_category)
+
+# 3. Visualize profit
+ggplot(
+  profit_by_region_category,
+  aes(
+    x = region,
+    y = total_profit,
+    fill = category
+  )
+) +
+  geom_col(position = "dodge") +
+  labs(
+    title = "Profit by Region and Category",
+    x = "Region",
+    y = "Total Profit",
+    fill = "Category"
+  ) +
+  theme_minimal()
+
+
+# 4. Revenue by region and category
+
+revenue_by_region_category <- sales %>%
+  group_by(region, category) %>%
+  summarise(
+    total_revenue = sum(revenue, na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  arrange(desc(total_revenue))
+
+print(revenue_by_region_category)
+
+
+# 5. Visualize revenue by region and category
+
+ggplot(
+  revenue_by_region_category,
+  aes(
+    x = region,
+    y = total_revenue,
+    fill = category
+  )
+) +
+  geom_col(position = "dodge") +
+  labs(
+    title = "Revenue by Region and Category",
+    x = "Region",
+    y = "Total Revenue",
+    fill = "Category"
+  ) +
+  theme_minimal()
+
+# ==========================================
+# 6. Overall Performance Analysis
+# ==========================================
+
+# A. Performance by region
+
+performance_by_region <- sales %>%
+  group_by(region) %>%
+  summarise(
+    total_revenue = sum(revenue, na.rm = TRUE),
+    total_profit = sum(profit, na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  arrange(desc(total_profit))
+
+print(performance_by_region)
+
+
+# B. Performance by category
+
+performance_by_category <- sales %>%
+  group_by(category) %>%
+  summarise(
+    total_revenue = sum(revenue, na.rm = TRUE),
+    total_profit = sum(profit, na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  arrange(desc(total_profit))
+
+print(performance_by_category)
+
+
+# ==========================================
+# 7. Business Findings
+# ==========================================
+
+# 1. Electronics is the strongest category in
+#    both revenue and profit.
+
+# 2. Adama performs better overall than
+#    Addis Ababa in this dataset.
+
+# 3. Accessories performs better in
+#    Addis Ababa than in Adama.
+
+# 4. Adama Electronics generates the highest
+#    revenue and profit.
+
+# 5. The business should investigate product
+#    demand, operating costs, and regional
+#    differences before making decisions.
