@@ -129,3 +129,47 @@ print(performance_by_category)
 # 5. The business should investigate product
 #    demand, operating costs, and regional
 #    differences before making decisions.
+
+
+
+# ==========================================
+# 8. Profit Margin Analysis
+# ==========================================
+
+profit_margin_analysis <- sales %>%
+  group_by(region, category) %>%
+  summarise(
+    total_revenue = sum(revenue, na.rm = TRUE),
+    total_profit = sum(profit, na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  mutate(
+    profit_margin = if_else(
+      total_revenue > 0,
+      (total_profit / total_revenue) * 100,
+      NA_real_
+    )
+  ) %>%
+  arrange(desc(profit_margin))
+
+print(profit_margin_analysis)
+
+
+# Visualize profit margin
+
+ggplot(
+  profit_margin_analysis,
+  aes(
+    x = region,
+    y = profit_margin,
+    fill = category
+  )
+) +
+  geom_col(position = "dodge") +
+  labs(
+    title = "Profit Margin by Region and Category",
+    x = "Region",
+    y = "Profit Margin (%)",
+    fill = "Category"
+  ) +
+  theme_minimal()
